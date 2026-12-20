@@ -1,0 +1,313 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidOptionalString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidPriceReport(data) {
+      return data.keys().hasAll([
+          'commodityId',
+          'commodityName',
+          'category',
+          'marketArea',
+          'role',
+          'transactionType',
+          'pricePerUnit',
+          'unit',
+          'quantity',
+          'qualityGrade',
+          'notes',
+          'authorId',
+          'authorDisplay',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'commodityId',
+          'commodityName',
+          'category',
+          'marketArea',
+          'role',
+          'transactionType',
+          'pricePerUnit',
+          'unit',
+          'quantity',
+          'qualityGrade',
+          'notes',
+          'authorId',
+          'authorDisplay',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.commodityId is string
+        && data.commodityId.size() >= 2
+        && data.commodityId.size() <= 64
+        && data.commodityId.matches('^[a-z0-9_\\-]+$')
+        && data.commodityName is string
+        && data.commodityName.size() >= 2
+        && data.commodityName.size() <= 80
+        && data.category in ['Vegetables', 'Grains & Rice', 'Pulses', 'Spices & Aromatics', 'Fruits', 'Oilseeds & Oils']
+        && data.marketArea is string
+        && data.marketArea.size() >= 2
+        && data.marketArea.size() <= 80
+        && data.role in ['farmer', 'consumer']
+        && data.transactionType in ['sold', 'bought']
+        && data.pricePerUnit is number
+        && data.pricePerUnit > 0
+        && data.pricePerUnit <= 250000
+        && data.unit in ['kg', 'quintal', 'dozen', 'litre']
+        && data.quantity is number
+        && data.quantity > 0
+        && data.quantity <= 500000
+        && data.qualityGrade in ['grade_a', 'standard', 'bulk']
+        && isValidOptionalString(data.notes, 280)
+        && data.authorId is string
+        && data.authorId.size() >= 1
+        && data.authorId.size() <= 128
+        && data.authorId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.authorDisplay is string
+        && data.authorDisplay.size() >= 1
+        && data.authorDisplay.size() <= 60
+        && data.status == 'published'
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrediction(data) {
+      return data.keys().hasAll([
+          'commodityId',
+          'commodityName',
+          'marketArea',
+          'horizonDays',
+          'direction',
+          'currentPrice',
+          'predictedMin',
+          'predictedMax',
+          'expectedChangePct',
+          'confidence',
+          'summary',
+          'keyFactors',
+          'ownerId',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'commodityId',
+          'commodityName',
+          'marketArea',
+          'horizonDays',
+          'direction',
+          'currentPrice',
+          'predictedMin',
+          'predictedMax',
+          'expectedChangePct',
+          'confidence',
+          'summary',
+          'keyFactors',
+          'ownerId',
+          'createdAt'
+        ])
+        && data.commodityId is string
+        && data.commodityId.size() >= 2
+        && data.commodityId.size() <= 64
+        && data.commodityId.matches('^[a-z0-9_\\-]+$')
+        && data.commodityName is string
+        && data.commodityName.size() >= 2
+        && data.commodityName.size() <= 80
+        && data.marketArea is string
+        && data.marketArea.size() >= 2
+        && data.marketArea.size() <= 80
+        && data.horizonDays is int
+        && data.horizonDays >= 1
+        && data.horizonDays <= 90
+        && data.direction in ['up', 'down', 'stable']
+        && data.currentPrice is number
+        && data.currentPrice > 0
+        && data.currentPrice <= 250000
+        && data.predictedMin is number
+        && data.predictedMin > 0
+        && data.predictedMin <= 250000
+        && data.predictedMax is number
+        && data.predictedMax >= data.predictedMin
+        && data.predictedMax <= 500000
+        && data.expectedChangePct is number
+        && data.expectedChangePct >= -90
+        && data.expectedChangePct <= 300
+        && data.confidence in ['low', 'medium', 'high']
+        && data.summary is string
+        && data.summary.size() >= 1
+        && data.summary.size() <= 600
+        && data.keyFactors is list
+        && data.keyFactors.size() >= 1
+        && data.keyFactors.size() <= 8
+        && data.keyFactors[0] is string
+        && data.keyFactors[0].size() <= 240
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'preferredMarket',
+          'traderRole',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'preferredMarket',
+          'traderRole',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 80
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 160
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.preferredMarket is string
+        && data.preferredMarket.size() >= 2
+        && data.preferredMarket.size() <= 80
+        && data.traderRole in ['farmer', 'consumer', 'trader']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Public non-PII crowdsourced market price observations
+    match /price_reports/{reportId} {
+      allow get: if isValidId(reportId) && (
+        existing().status == 'published' ||
+        (isSignedIn() && existing().authorId == request.auth.uid)
+      );
+
+      allow list: if existing().status == 'published';
+
+      allow create: if isVerifiedUser()
+        && isValidId(reportId)
+        && isValidPriceReport(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(reportId)
+        && isValidPriceReport(incoming())
+        && existing().authorId == request.auth.uid
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'pricePerUnit',
+          'quantity',
+          'qualityGrade',
+          'notes',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(reportId)
+        && existing().authorId == request.auth.uid;
+    }
+
+    // Private saved price forecasts
+    match /predictions/{predictionId} {
+      allow get: if isSignedIn()
+        && isValidId(predictionId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isSignedIn()
+        && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(predictionId)
+        && isValidPrediction(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(predictionId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // Private user profiles (PII isolation: email restricted strictly to owner)
+    match /users/{userId} {
+      allow get: if isSignedIn()
+        && isValidId(userId)
+        && userId == request.auth.uid;
+
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'preferredMarket',
+          'traderRole',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+  }
+}

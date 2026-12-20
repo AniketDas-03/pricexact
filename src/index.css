@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #F6F7F4;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #EFF2EC;
+  --color-ink: #111C16;
+  --color-ink-muted: #526158;
+  --color-ink-subtle: #718077;
+  --color-border-hairline: #DCE1D9;
+  --color-accent: #1B6B46;
+  --color-accent-hover: #145336;
+  --color-trend-up: #B93815;
+  --color-trend-down: #157347;
+  --color-trend-flat: #475569;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth minimal scrollbar for dense tables */
+.px-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.px-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.px-scroll::-webkit-scrollbar-thumb {
+  background: #cfd6cb;
+  border-radius: 3px;
+}
+.px-scroll::-webkit-scrollbar-thumb:hover {
+  background: #aeb8a9;
+}
+
+@keyframes pxSplashPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pxSplashRise {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.px-splash-pop {
+  animation: pxSplashPop 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.px-splash-rise {
+  animation: pxSplashRise 560ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

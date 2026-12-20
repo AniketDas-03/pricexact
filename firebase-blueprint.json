@@ -1,0 +1,319 @@
+{
+  "entities": {
+    "PriceReport": {
+      "title": "PriceReport",
+      "description": "A public, non-PII agricultural price observation submitted by a registered farmer or customer for a specific market area.",
+      "type": "object",
+      "properties": {
+        "commodityId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9_-]+$"
+        },
+        "commodityName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Vegetables", "Grains & Rice", "Pulses", "Spices & Aromatics", "Fruits", "Oilseeds & Oils"]
+        },
+        "marketArea": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": ["farmer", "consumer"]
+        },
+        "transactionType": {
+          "type": "string",
+          "enum": ["sold", "bought"]
+        },
+        "pricePerUnit": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "enum": ["kg", "quintal", "dozen", "litre"]
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "qualityGrade": {
+          "type": "string",
+          "enum": ["grade_a", "standard", "bulk"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 280
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "authorDisplay": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "dailyLockKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "commodityId",
+        "commodityName",
+        "category",
+        "marketArea",
+        "role",
+        "transactionType",
+        "pricePerUnit",
+        "unit",
+        "quantity",
+        "qualityGrade",
+        "notes",
+        "authorId",
+        "authorDisplay",
+        "dateKey",
+        "dailyLockKey",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MemberProfile": {
+      "title": "MemberProfile",
+      "description": "Private registered farmer or customer profile with unique mobile number binding. Farmers require verified rural location.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["farmer", "customer"]
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "mobileNumber": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 20,
+          "pattern": "^\\+[1-9][0-9]{7,14}$"
+        },
+        "mobileKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 64,
+          "pattern": "^m_[a-f0-9]+$"
+        },
+        "locationText": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "locationType": {
+          "type": "string",
+          "enum": ["rural", "not_required"]
+        },
+        "verifiedReason": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "role",
+        "fullName",
+        "mobileNumber",
+        "mobileKey",
+        "locationText",
+        "locationType",
+        "verifiedReason",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MobileRegistryEntry": {
+      "title": "MobileRegistryEntry",
+      "description": "Immutable uniqueness lock preventing multiple accounts from claiming the same mobile number hash.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["farmer", "customer"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "DailySubmissionLock": {
+      "title": "DailySubmissionLock",
+      "description": "Enforces at most one price report per user per market area and commodity per IST calendar day.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "marketArea": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "commodityId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9_-]+$"
+        },
+        "reportId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["authorId", "dateKey", "marketArea", "commodityId", "reportId", "createdAt"]
+    },
+    "SavedPrediction": {
+      "title": "SavedPrediction",
+      "description": "A point-in-time market price forecast saved by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "commodityId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-z0-9_-]+$" },
+        "commodityName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "marketArea": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "horizonDays": { "type": "integer" },
+        "direction": { "type": "string", "enum": ["up", "down", "stable"] },
+        "currentPrice": { "type": "number" },
+        "predictedMin": { "type": "number" },
+        "predictedMax": { "type": "number" },
+        "expectedChangePct": { "type": "number" },
+        "confidence": { "type": "string", "enum": ["low", "medium", "high"] },
+        "summary": { "type": "string", "maxLength": 600 },
+        "keyFactors": { "type": "array" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "commodityId",
+        "commodityName",
+        "marketArea",
+        "horizonDays",
+        "direction",
+        "currentPrice",
+        "predictedMin",
+        "predictedMax",
+        "expectedChangePct",
+        "confidence",
+        "summary",
+        "keyFactors",
+        "ownerId",
+        "createdAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and preferred market settings. Contains PII (email).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "preferredMarket": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "traderRole": { "type": "string", "enum": ["farmer", "consumer", "trader"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "preferredMarket", "traderRole", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/price_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/PriceReport" },
+      "description": "Publicly readable crowdsourced agricultural price reports submitted by registered farmers and customers."
+    },
+    "/member_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/MemberProfile" },
+      "description": "Private registered farmer/customer profiles with mobile number and rural verification status."
+    },
+    "/mobile_registry/{mobileKey}": {
+      "schema": { "$ref": "#/entities/MobileRegistryEntry" },
+      "description": "Unique SHA-256 mobile hash lock preventing duplicate accounts with the same mobile number."
+    },
+    "/daily_submissions/{lockKey}": {
+      "schema": { "$ref": "#/entities/DailySubmissionLock" },
+      "description": "Daily lock guaranteeing one submission per user per market and commodity per day."
+    },
+    "/predictions/{predictionId}": {
+      "schema": { "$ref": "#/entities/SavedPrediction" },
+      "description": "Private saved price trend predictions owned by individual authenticated users."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles isolating email PII and preferred market settings."
+    }
+  }
+}
